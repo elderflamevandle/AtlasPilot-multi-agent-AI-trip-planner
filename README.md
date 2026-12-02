@@ -29,6 +29,7 @@
 - [How it works (system architecture)](#how-it-works-system-architecture)
 - [The agent pipeline](#the-agent-pipeline)
 - [What happens on one request (sequence)](#what-happens-on-one-request-sequence)
+- [Observability with LangSmith](#observability-with-langsmith)
 - [Tech stack](#tech-stack)
 - [Project structure](#project-structure)
 - [Run it locally](#run-it-locally)
@@ -98,12 +99,14 @@ graph LR
     ext1["Groq LLM API"]
     ext2["Open-Meteo · DuckDuckGo"]
     ext3["Image APIs"]
+    ext4["LangSmith<br/>(optional tracing)"]
 
     user -->|HTTPS| FE
     FE -->|"POST /api/plan (SSE)<br/>GET /api/images<br/>POST/GET /api/trips"| API
     AG -->|chat completions| ext1
     AG -->|tool calls| ext2
     IMG --> ext3
+    AG -. "traces (when enabled)" .-> ext4
     AG -->|AsyncPostgresSaver| DB
     API -->|trips CRUD| DB
 ```
@@ -206,6 +209,102 @@ sequenceDiagram
 
 ---
 
+## Observability with LangSmith
+
+A multi-agent pipeline that makes many sequential LLM calls is hard to debug
+blind — when a plan is slow, wrong, or loops, you need to see *which* node and
+*which* model call caused it. AtlasPilot has first-class
+[LangSmith](https://smith.langchain.com) tracing built in for exactly this.
+
+Because the agent is built on LangChain/LangGraph, every node, tool call, and
+model call is **auto-instrumented** — you don't annotate anything in the code.
+When tracing is on, each `/api/plan` run becomes a single trace in LangSmith, with
+nested spans for perception → planner → each executor (and its tool calls) →
+draft → reflexion review, each showing its inputs, outputs, latency, and token
+usage.
+
+```mermaid
+graph TD
+    subgraph Render["FastAPI backend (Render)"]
+        LS["startup: apply_langsmith_env()<br/>sets LANGSMITH_* env vars"]
+        AG["LangGraph agent run"]
+        N1["startup / perception"]
+        N2["planner"]
+        N3["research · conditions · budget<br/>(tool calls)"]
+        N4["draft"]
+        N5["reflexion_evaluate"]
+        AG --> N1 --> N2 --> N3 --> N4 --> N5
+    end
+
+    LLM["Groq LLM calls"]
+    N2 --> LLM
+    N3 --> LLM
+    N4 --> LLM
+    N5 --> LLM
+
+    LS -. "enables tracing when<br/>LANGSMITH_TRACING=true<br/>+ API key present" .-> AG
+
+    subgraph LangSmith["LangSmith (smith.langchain.com)"]
+        TR["Project: ATLAS-Travel-Planning-Project<br/>one trace per run<br/>nested spans per node + LLM call<br/>inputs · outputs · latency · tokens"]
+    end
+
+    AG -. "auto-instrumented<br/>spans exported" .-> TR
+    LLM -. "prompt / completion<br/>token usage" .-> TR
+```
+
+### How it's wired
+
+LangChain reads its tracing configuration from environment variables. The catch:
+`pydantic-settings` loads values into a typed `Settings` object, not back into
+`os.environ` where LangChain looks. So on startup the app copies the configured
+values into the process environment:
+
+```python
+# app/config.py — called once from the FastAPI lifespan on startup
+def apply_langsmith_env(self) -> bool:
+    if not (self.langsmith_tracing and self.langsmith_api_key):
+        return False            # off unless BOTH the flag and a key are set
+    os.environ["LANGSMITH_TRACING"]  = "true"
+    os.environ["LANGCHAIN_TRACING_V2"] = "true"   # compat with older flag name
+    os.environ["LANGSMITH_API_KEY"]  = self.langsmith_api_key
+    os.environ["LANGSMITH_PROJECT"]  = self.langsmith_project
+    os.environ["LANGSMITH_ENDPOINT"] = self.langsmith_endpoint
+    # ... LANGCHAIN_* aliases set too
+    return True
+```
+
+Tracing is **opt-in and safe by default**: it only turns on when *both*
+`LANGSMITH_TRACING=true` and a `LANGSMITH_API_KEY` are present. When it enables,
+the backend logs `LangSmith tracing enabled (project=...)` at startup. It has no
+effect on the agent's behavior or responses — purely observability.
+
+### Enabling it
+
+Get a key from [smith.langchain.com](https://smith.langchain.com) (Settings → API
+Keys), then set these env vars — in `backend/.env` locally, or in the Render
+dashboard for production:
+
+| Variable | Value |
+|----------|-------|
+| `LANGSMITH_TRACING` | `true` |
+| `LANGSMITH_API_KEY` | your LangSmith key (`lsv2_...`) |
+| `LANGSMITH_PROJECT` | `ATLAS-Travel-Planning-Project` (or any name) |
+
+Run a plan, then open your project in LangSmith — each run appears as a trace you
+can expand node by node.
+
+### What the traces are good for
+
+- **Latency** — see exactly which node/model call dominates a slow plan (the
+  reflexion revision loop and sequential executors are the usual suspects).
+- **Token usage & cost** — per-call token counts across the whole run.
+- **Debugging quality** — inspect the planner's task breakdown, each executor's
+  tool inputs/outputs, and the reviewer's score and critique for a given draft.
+- **Failures** — a tool returning a failure prefix or an LLM error shows up on the
+  exact span that produced it.
+
+---
+
 ## Tech stack
 
 **Frontend**
@@ -224,9 +323,10 @@ sequenceDiagram
 - Pydantic v2 / pydantic-settings
 - pytest
 
-**Infra**
+**Infra & observability**
 - Vercel (frontend), Render (backend, Docker), Supabase (Postgres)
-- Optional LangSmith tracing
+- LangSmith tracing (optional, auto-instrumented) — see
+  [Observability with LangSmith](#observability-with-langsmith)
 
 ---
 
