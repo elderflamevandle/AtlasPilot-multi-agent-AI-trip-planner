@@ -81,6 +81,27 @@ class Settings(BaseSettings):
             )
         return self.groq_api_key
 
+    def apply_langsmith_env(self) -> bool:
+        """Push LangSmith settings into os.environ so LangChain/LangGraph pick
+        them up. LangChain reads these raw env vars itself to enable tracing;
+        pydantic-settings alone would not expose them that way.
+
+        Returns True if tracing was enabled.
+        """
+        import os
+
+        if not (self.langsmith_tracing and self.langsmith_api_key):
+            return False
+        os.environ["LANGSMITH_TRACING"] = "true"
+        os.environ["LANGCHAIN_TRACING_V2"] = "true"  # older/compat flag
+        os.environ["LANGSMITH_API_KEY"] = self.langsmith_api_key
+        os.environ["LANGCHAIN_API_KEY"] = self.langsmith_api_key
+        os.environ["LANGSMITH_PROJECT"] = self.langsmith_project
+        os.environ["LANGCHAIN_PROJECT"] = self.langsmith_project
+        os.environ["LANGSMITH_ENDPOINT"] = self.langsmith_endpoint
+        os.environ["LANGCHAIN_ENDPOINT"] = self.langsmith_endpoint
+        return True
+
 
 @lru_cache
 def get_settings() -> Settings:

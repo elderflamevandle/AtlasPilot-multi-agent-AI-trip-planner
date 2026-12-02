@@ -44,3 +44,41 @@ def test_require_groq_key_returns_value(monkeypatch: pytest.MonkeyPatch) -> None
     settings = Settings(_env_file=None)
 
     assert settings.require_groq_key() == "abc"
+
+
+def test_apply_langsmith_env_disabled_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LANGSMITH_TRACING", raising=False)
+    monkeypatch.delenv("LANGSMITH_TRACING_V2", raising=False)
+    monkeypatch.delenv("LANGCHAIN_TRACING_V2", raising=False)
+    settings = Settings(_env_file=None, GROQ_API_KEY="x")
+    assert settings.apply_langsmith_env() is False
+
+
+def test_apply_langsmith_env_enables_when_configured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import os
+
+    for k in ("LANGCHAIN_TRACING_V2", "LANGCHAIN_API_KEY", "LANGCHAIN_PROJECT"):
+        monkeypatch.delenv(k, raising=False)
+    settings = Settings(
+        _env_file=None,
+        GROQ_API_KEY="x",
+        LANGSMITH_TRACING=True,
+        LANGSMITH_API_KEY="ls-key",
+        LANGSMITH_PROJECT="MyProj",
+    )
+    assert settings.apply_langsmith_env() is True
+    assert os.environ["LANGCHAIN_TRACING_V2"] == "true"
+    assert os.environ["LANGCHAIN_API_KEY"] == "ls-key"
+    assert os.environ["LANGCHAIN_PROJECT"] == "MyProj"
+
+
+def test_apply_langsmith_env_needs_both_flag_and_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Tracing on but no key -> must not enable.
+    settings = Settings(
+        _env_file=None, GROQ_API_KEY="x", LANGSMITH_TRACING=True, LANGSMITH_API_KEY=""
+    )
+    assert settings.apply_langsmith_env() is False

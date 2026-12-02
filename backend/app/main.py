@@ -36,6 +36,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     app.state.db = None
 
+    if settings.apply_langsmith_env():
+        logger.info("LangSmith tracing enabled (project=%s).", settings.langsmith_project)
+
     if settings.supabase_db_url:
         db = Database(settings.supabase_db_url)
         try:
