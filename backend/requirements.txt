@@ -1,0 +1,16 @@
+# Mirror of pyproject.toml runtime deps, for hosts that prefer requirements.txt
+# (e.g. Render). Keep in sync with pyproject.toml.
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.7,<3.0
+pydantic-settings>=2.3,<3.0
+python-dotenv>=1.0,<2.0
+langchain>=0.3.25,<1.0
+langchain-core>=0.3.60,<1.0
+langchain-groq>=0.3.2,<1.0
+langgraph>=0.4.0,<1.0
+langgraph-checkpoint-postgres>=2.0,<3.0
+psycopg[binary,pool]>=3.2,<4.0
+ddgs>=9.0
+requests>=2.32,<3.0
+langsmith>=0.3.0,<1.0

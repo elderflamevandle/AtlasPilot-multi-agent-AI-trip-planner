@@ -1,0 +1,27 @@
+# Render Blueprint for the AtlasPilot backend.
+# In the Render dashboard: New > Blueprint, point at this repo.
+services:
+  - type: web
+    name: atlaspilot-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: starter        # starter keeps the service warm; free tier sleeps and cold-starts
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false       # set in dashboard (secret)
+      - key: SUPABASE_DB_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false       # e.g. https://atlaspilot.vercel.app,https://yourdomain.com
+      - key: IMAGE_PROVIDER
+        value: wikimedia
+      - key: UNSPLASH_ACCESS_KEY
+        sync: false
+      - key: PEXELS_API_KEY
+        sync: false
+      - key: AGENT_MODEL
+        value: openai/gpt-oss-120b
+      - key: EVALUATOR_MODEL
+        value: qwen/qwen3.8-27b

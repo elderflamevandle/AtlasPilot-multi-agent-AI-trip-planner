@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/*
+  AtlasPilot design tokens. A warm, map-and-horizon travel palette:
+  deep teal (atlas) as the brand, a sand/amber accent, generous radii.
+*/
+@theme {
+  --color-atlas-50: #effcf6;
+  --color-atlas-100: #c6f7e2;
+  --color-atlas-200: #8eedc7;
+  --color-atlas-300: #65d6ad;
+  --color-atlas-400: #3ebd93;
+  --color-atlas-500: #27ab83;
+  --color-atlas-600: #199473;
+  --color-atlas-700: #147d64;
+  --color-atlas-800: #0c6b58;
+  --color-atlas-900: #014d40;
+
+  --color-sand-100: #fff8e1;
+  --color-sand-300: #fde68a;
+  --color-sand-500: #f59e0b;
+  --color-sand-600: #d97706;
+
+  --color-ink: #0f1b2d;
+  --color-muted: #64748b;
+
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+/*
+  Layered travel background:
+  - NASA Blue Marble world map (public domain, served locally from /public),
+  - a soft gradient wash on top so content stays readable,
+  - the image is fixed so it feels like a backdrop as you scroll.
+*/
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  background-color: #0b2a3a;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(248, 250, 252, 0.90) 0%,
+      rgba(236, 253, 245, 0.84) 42%,
+      rgba(255, 248, 225, 0.82) 100%
+    ),
+    url("/world-map.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Subtle scrollbar for the chat panel */
+.scroll-slim::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+/* Soft entrance animation for result cards */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.45s ease-out both;
+}
+
+/* Gentle shimmer for skeletons (used by the gallery) */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+/* Itinerary readability: tighten nested list spacing inside table cells */
+.itinerary table ul,
+.itinerary table ol {
+  margin: 0.25rem 0;
+  padding-left: 1rem;
+}
