@@ -69,8 +69,17 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins_list(self) -> list[str]:
-        """Parse the comma-separated origins into a clean list."""
-        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+        """Parse the comma-separated origins into a clean list.
+
+        Trailing slashes are stripped because a browser's Origin header never
+        includes one; allowing ``https://site.com/`` in config would otherwise
+        silently fail to match the real origin ``https://site.com``.
+        """
+        return [
+            o.strip().rstrip("/")
+            for o in self.allowed_origins.split(",")
+            if o.strip()
+        ]
 
     def require_groq_key(self) -> str:
         """Return the Groq key or raise a clear error if it is missing."""

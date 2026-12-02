@@ -20,6 +20,14 @@ def test_settings_loads_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.allowed_origins_list == ["http://a.com", "http://b.com"]
 
 
+def test_allowed_origins_strips_trailing_slash(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.setenv("ALLOWED_ORIGINS", "https://site.com/, https://b.com")
+    settings = Settings(_env_file=None)
+    # Trailing slash removed so it matches the browser Origin header exactly.
+    assert settings.allowed_origins_list == ["https://site.com", "https://b.com"]
+
+
 def test_defaults_applied(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("IMAGE_PROVIDER", raising=False)
     monkeypatch.delenv("AGENT_MODEL", raising=False)
