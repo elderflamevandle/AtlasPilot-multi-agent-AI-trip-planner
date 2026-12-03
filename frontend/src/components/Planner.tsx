@@ -6,6 +6,7 @@ import { SeedForm, composeGoal, type TripForm } from "@/components/SeedForm";
 import { ProgressTrail } from "@/components/ProgressTrail";
 import { Itinerary } from "@/components/Itinerary";
 import { ChatPanel, type ChatMessage } from "@/components/ChatPanel";
+import { CompassLoader } from "@/components/CompassLoader";
 import {
   streamPlan,
   saveTrip,
@@ -173,9 +174,11 @@ export function Planner({
           ) : (
             <Card className="flex h-full min-h-72 items-center justify-center">
               <CardContent className="text-center text-sepia-600">
-                {phase === "running"
-                  ? "Charting your itinerary…"
-                  : "Fill in the form to chart a day-by-day itinerary."}
+                {phase === "running" ? (
+                  <CompassLoader size={140} caption="Charting your itinerary…" />
+                ) : (
+                  "Fill in the form to chart a day-by-day itinerary."
+                )}
               </CardContent>
             </Card>
           )}
