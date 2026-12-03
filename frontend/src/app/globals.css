@@ -1,34 +1,47 @@
 @import "tailwindcss";
 
 /*
-  AtlasPilot design tokens. A warm, map-and-horizon travel palette:
-  deep teal (atlas) as the brand, a sand/amber accent, generous radii.
+  AtlasPilot — "Ancient Cartographer" theme.
+  A vintage explorer palette: aged parchment, sepia ink, weathered browns,
+  and polished brass/gold accents. No background photo — the old-world vibe is
+  generated with CSS gradients, a parchment grain, and an engraved compass rose.
 */
 @theme {
-  --color-atlas-50: #effcf6;
-  --color-atlas-100: #c6f7e2;
-  --color-atlas-200: #8eedc7;
-  --color-atlas-300: #65d6ad;
-  --color-atlas-400: #3ebd93;
-  --color-atlas-500: #27ab83;
-  --color-atlas-600: #199473;
-  --color-atlas-700: #147d64;
-  --color-atlas-800: #0c6b58;
-  --color-atlas-900: #014d40;
+  /* Parchment / paper tones (surfaces) */
+  --color-parchment-50: #fbf6e9;
+  --color-parchment-100: #f5ecd6;
+  --color-parchment-200: #ecdcba;
+  --color-parchment-300: #dcc79a;
+  --color-parchment-400: #c9ad78;
 
-  --color-sand-100: #fff8e1;
-  --color-sand-300: #fde68a;
-  --color-sand-500: #f59e0b;
-  --color-sand-600: #d97706;
+  /* Sepia ink / wood browns (text + structure) */
+  --color-sepia-500: #8a6a44;
+  --color-sepia-600: #6f5234;
+  --color-sepia-700: #553d27;
+  --color-sepia-800: #3d2b1b;
+  --color-sepia-900: #291c12;
 
-  --color-ink: #0f1b2d;
-  --color-muted: #64748b;
+  /* Brass / aged gold (brand accent) */
+  --color-brass-300: #e3c77a;
+  --color-brass-400: #cda84f;
+  --color-brass-500: #b4893a;
+  --color-brass-600: #96702d;
+  --color-brass-700: #755523;
 
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
+  /* Patina teal (secondary accent — oxidized brass) */
+  --color-patina-500: #3f7a6d;
+  --color-patina-600: #2f5e54;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
+  --color-ink: #2b1d12;
+  --color-muted: #7a6a4e;
+
+  --radius-xl: 0.9rem;
+  --radius-2xl: 1.15rem;
+
+  --font-sans: "Georgia", "Iowan Old Style", "Palatino Linotype", ui-serif,
+    serif;
+  --font-display: "Georgia", "Iowan Old Style", "Palatino Linotype", ui-serif,
+    serif;
 }
 
 html,
@@ -38,71 +51,105 @@ body {
 }
 
 /*
-  Layered travel background:
-  - NASA Blue Marble world map (public domain, served locally from /public),
-  - a soft gradient wash on top so content stays readable,
-  - the image is fixed so it feels like a backdrop as you scroll.
+  Layered parchment background:
+  - a warm radial glow (lantern light),
+  - a faint engraved compass rose drawn with conic/radial gradients,
+  - a subtle paper grain via repeating gradients,
+  - fixed so it reads as a weathered map table under the content.
 */
 body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   min-height: 100vh;
-  background-color: #0b2a3a;
+  background-color: #d9c39a;
   background-image:
-    linear-gradient(
-      180deg,
-      rgba(248, 250, 252, 0.90) 0%,
-      rgba(236, 253, 245, 0.84) 42%,
-      rgba(255, 248, 225, 0.82) 100%
+    /* lantern glow, top-center (keeps header/hero legible) */
+    radial-gradient(
+      1200px 700px at 50% -5%,
+      rgba(245, 236, 214, 0.85) 0%,
+      rgba(217, 195, 154, 0) 60%
     ),
-    url("/world-map.jpg");
-  background-size: cover;
-  background-position: center center;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
+    /* warm parchment tint over the photo so content stays readable */
+    linear-gradient(
+      160deg,
+      rgba(239, 226, 196, 0.82) 0%,
+      rgba(227, 205, 162, 0.78) 45%,
+      rgba(210, 180, 133, 0.8) 100%
+    ),
+    /* the wood-burned world map photo (free-licensed, served locally) */
+    url("/vintage-map.jpg");
+  background-attachment: fixed, fixed, fixed;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: center top, center center, center center;
+  background-size: cover, cover, cover;
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* Subtle scrollbar for the chat panel */
+/* ---- Scrollbar (brass) ---- */
 .scroll-slim::-webkit-scrollbar {
-  width: 8px;
+  width: 9px;
 }
 .scroll-slim::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--color-brass-500);
   border-radius: 999px;
 }
+.scroll-slim::-webkit-scrollbar-track {
+  background: rgba(137, 106, 68, 0.15);
+}
 
-/* Soft entrance animation for result cards */
+/* ---- Animations ---- */
 @keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-up {
-  animation: fade-up 0.45s ease-out both;
+  animation: fade-up 0.5s ease-out both;
 }
 
-/* Gentle shimmer for skeletons (used by the gallery) */
-@keyframes shimmer {
-  0% {
-    background-position: -400px 0;
-  }
-  100% {
-    background-position: 400px 0;
-  }
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 40s linear infinite;
 }
 
-/* Itinerary readability: tighten nested list spacing inside table cells */
+/* ---- 3D tilt scaffolding (used by TiltCard) ---- */
+.tilt-scene {
+  perspective: 1000px;
+}
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out, box-shadow 0.25s ease-out;
+  will-change: transform;
+}
+.tilt-layer {
+  transform: translateZ(40px);
+}
+
+/* ---- Itinerary readability ---- */
 .itinerary table ul,
 .itinerary table ol {
   margin: 0.25rem 0;
   padding-left: 1rem;
+}
+
+/* Gallery flip card */
+.flip-card {
+  perspective: 900px;
+}
+.flip-inner {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.flip-card:hover .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
 }

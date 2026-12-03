@@ -24,10 +24,10 @@ export function ProgressTrail({
           <li key={`${label}-${i}`} className="flex items-center gap-3 text-sm">
             <span
               className={cn(
-                "flex h-6 w-6 items-center justify-center rounded-full",
+                "flex h-6 w-6 items-center justify-center rounded-full border",
                 active
-                  ? "bg-atlas-100 text-atlas-700"
-                  : "bg-atlas-600 text-white",
+                  ? "border-brass-400 bg-parchment-200 text-brass-600"
+                  : "border-brass-600 bg-gradient-to-b from-brass-400 to-brass-600 text-parchment-50 shadow-sm",
               )}
             >
               {active ? (
@@ -36,7 +36,7 @@ export function ProgressTrail({
                 <Check className="h-3.5 w-3.5" />
               )}
             </span>
-            <span className={cn(active ? "text-ink" : "text-slate-500")}>
+            <span className={cn(active ? "font-medium text-sepia-900" : "text-sepia-600")}>
               {label}
             </span>
           </li>
