@@ -1,25 +1,25 @@
-import { Sparkles, MapPin, CloudSun, Wallet } from "lucide-react";
+import { Compass, MapPin, CloudSun, Wallet } from "lucide-react";
 
 export function Hero() {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-12 pb-8 text-center">
-      <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-atlas-200 bg-white/80 px-4 py-1.5 text-sm font-medium text-atlas-700 shadow-sm backdrop-blur">
-        <Sparkles className="h-4 w-4" />
-        Plan smarter, not longer
+      <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-brass-500/50 bg-parchment-100/80 px-4 py-1.5 text-sm font-medium tracking-wide text-brass-700 shadow-sm backdrop-blur">
+        <Compass className="h-4 w-4" />
+        Chart your course
       </div>
 
-      <h1 className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-ink drop-shadow-sm sm:text-5xl">
-        Your AI co-pilot for{" "}
-        <span className="bg-gradient-to-r from-atlas-600 to-atlas-400 bg-clip-text text-transparent">
+      <h1 className="mx-auto max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-wide text-sepia-900 drop-shadow-[0_1px_0_rgba(245,236,214,0.6)] sm:text-6xl">
+        Your AI cartographer for{" "}
+        <span className="bg-gradient-to-r from-brass-700 via-brass-500 to-brass-700 bg-clip-text text-transparent">
           realistic
         </span>{" "}
         trip planning
       </h1>
 
-      <p className="mx-auto mt-4 max-w-2xl text-base text-slate-700 sm:text-lg">
-        Tell AtlasPilot where you want to go. It researches options, checks the
-        weather and your budget, and drafts a day-by-day itinerary — then shows
-        you what the place actually looks like.
+      <p className="mx-auto mt-4 max-w-2xl text-base text-sepia-700 sm:text-lg">
+        Tell AtlasPilot where you wish to voyage. It researches options, reads the
+        skies and your budget, and charts a day-by-day itinerary — then shows you
+        what each place truly looks like.
       </p>
 
       <div className="mx-auto mt-6 flex flex-wrap items-center justify-center gap-2.5 text-sm">
@@ -33,8 +33,8 @@ export function Hero() {
 
 function Pill({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 font-medium text-slate-700 shadow-sm ring-1 ring-black/5 backdrop-blur">
-      <span className="text-atlas-600">{icon}</span>
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-brass-500/30 bg-parchment-100/70 px-3 py-1.5 font-medium tracking-wide text-sepia-700 shadow-sm backdrop-blur">
+      <span className="text-brass-600">{icon}</span>
       {label}
     </span>
   );

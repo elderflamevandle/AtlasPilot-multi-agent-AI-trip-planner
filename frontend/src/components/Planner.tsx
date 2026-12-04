@@ -6,7 +6,7 @@ import { SeedForm, composeGoal, type TripForm } from "@/components/SeedForm";
 import { ProgressTrail } from "@/components/ProgressTrail";
 import { Itinerary } from "@/components/Itinerary";
 import { ChatPanel, type ChatMessage } from "@/components/ChatPanel";
-import { DestinationGallery } from "@/components/DestinationGallery";
+import { CompassLoader } from "@/components/CompassLoader";
 import {
   streamPlan,
   saveTrip,
@@ -118,7 +118,7 @@ export function Planner({
   const destination = perception?.destination ?? lastForm.current?.destination ?? "";
 
   const errorBox = error && (
-    <div className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+    <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-800/30 bg-red-900/10 p-3 text-sm text-red-900">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{error}</span>
     </div>
@@ -161,23 +161,24 @@ export function Planner({
         {/* Right column: gallery + the itinerary itself */}
         <div className="lg:col-span-3">
           {phase === "result" ? (
-            <div className="animate-fade-up space-y-6">
-              {destination && <DestinationGallery destination={destination} />}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Your itinerary</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Itinerary text={itinerary} />
-                </CardContent>
-              </Card>
-            </div>
+            <Card className="animate-fade-up">
+              <CardHeader>
+                <CardTitle>
+                  {destination ? `Your voyage to ${destination}` : "Your itinerary"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Itinerary text={itinerary} destination={destination} />
+              </CardContent>
+            </Card>
           ) : (
             <Card className="flex h-full min-h-72 items-center justify-center">
-              <CardContent className="text-center text-slate-500">
-                {phase === "running"
-                  ? "Working on your itinerary…"
-                  : "Fill in the form to generate a day-by-day itinerary."}
+              <CardContent className="text-center text-sepia-600">
+                {phase === "running" ? (
+                  <CompassLoader size={140} caption="Charting your itinerary…" />
+                ) : (
+                  "Fill in the form to chart a day-by-day itinerary."
+                )}
               </CardContent>
             </Card>
           )}

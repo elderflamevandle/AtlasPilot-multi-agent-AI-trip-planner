@@ -8,7 +8,9 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-white/70 bg-white/85 shadow-[0_8px_30px_rgb(2,32,46,0.08)] ring-1 ring-black/5 backdrop-blur-md transition-shadow hover:shadow-[0_12px_40px_rgb(2,32,46,0.12)]",
+        // Aged-parchment panel with a double brass frame and soft paper shadow.
+        "relative rounded-2xl border border-brass-500/50 bg-parchment-50/90 shadow-[0_10px_30px_rgba(61,43,27,0.25)] ring-1 ring-brass-400/20 backdrop-blur-sm",
+        "before:pointer-events-none before:absolute before:inset-[3px] before:rounded-[0.8rem] before:border before:border-brass-400/30 before:content-['']",
         className,
       )}
       {...props}
@@ -29,7 +31,10 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-lg font-bold tracking-tight", className)}
+      className={cn(
+        "font-display text-lg font-bold tracking-wide text-sepia-800",
+        className,
+      )}
       {...props}
     />
   );

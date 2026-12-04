@@ -37,8 +37,8 @@ export function ChatPanel({
               className={cn(
                 "max-w-[90%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm leading-relaxed",
                 m.role === "user"
-                  ? "bg-atlas-600 text-white"
-                  : "bg-slate-100 text-ink",
+                  ? "bg-gradient-to-b from-brass-400 to-brass-600 text-parchment-50"
+                  : "border border-brass-500/30 bg-parchment-100 text-sepia-900",
               )}
             >
               {m.content}

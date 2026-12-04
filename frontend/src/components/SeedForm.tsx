@@ -96,7 +96,7 @@ export function SeedForm({
             id="pace"
             value={form.pace}
             onChange={set("pace")}
-            className="h-11 w-full rounded-xl border border-slate-300 bg-white/80 px-3.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atlas-500"
+            className="h-11 w-full rounded-xl border border-brass-500/40 bg-parchment-50/80 px-3.5 text-sm text-sepia-900 focus-visible:outline-none focus-visible:border-brass-500 focus-visible:ring-2 focus-visible:ring-brass-400/50"
           >
             <option value="relaxed">Relaxed</option>
             <option value="balanced">Balanced</option>

@@ -116,6 +116,20 @@ export async function fetchImages(
   return (data.images ?? []) as TravelImage[];
 }
 
+/**
+ * Fetch a single best image for a specific place. We bias the query toward the
+ * destination city so e.g. "Louvre" resolves within "Paris". Returns null if
+ * nothing usable comes back.
+ */
+export async function fetchPlaceImage(
+  place: string,
+  destination?: string,
+): Promise<TravelImage | null> {
+  const query = destination ? `${place} ${destination}` : place;
+  const images = await fetchImages(query, 1);
+  return images[0] ?? null;
+}
+
 export async function saveTrip(
   trip: Omit<Trip, "id" | "created_at">,
 ): Promise<Trip | null> {

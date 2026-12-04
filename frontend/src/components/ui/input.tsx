@@ -8,7 +8,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "h-11 w-full rounded-xl border border-slate-300 bg-white/80 px-3.5 text-sm text-ink placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atlas-500",
+      "h-11 w-full rounded-xl border border-brass-500/40 bg-parchment-50/80 px-3.5 text-sm text-sepia-900 placeholder:text-sepia-500/60 focus-visible:outline-none focus-visible:border-brass-500 focus-visible:ring-2 focus-visible:ring-brass-400/50",
       className,
     )}
     {...props}
@@ -23,7 +23,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "w-full rounded-xl border border-slate-300 bg-white/80 px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atlas-500",
+      "w-full rounded-xl border border-brass-500/40 bg-parchment-50/80 px-3.5 py-2.5 text-sm text-sepia-900 placeholder:text-sepia-500/60 focus-visible:outline-none focus-visible:border-brass-500 focus-visible:ring-2 focus-visible:ring-brass-400/50",
       className,
     )}
     {...props}
@@ -37,7 +37,10 @@ export function Label({
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("mb-1.5 block text-sm font-medium text-slate-700", className)}
+      className={cn(
+        "mb-1.5 block text-sm font-semibold tracking-wide text-sepia-700",
+        className,
+      )}
       {...props}
     />
   );
